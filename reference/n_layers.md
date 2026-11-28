@@ -4,13 +4,14 @@ Original archives are cached outside the project. The first call
 downloads the selected archive (potentially large for detailed series).
 Only the requested layer is loaded as an sf object. Original names,
 attributes, dates, identifiers and coordinate reference system are
-preserved as read by GDAL. Layer indexes and loaded objects are reused
-in this R session, with a shared approximate 128 MiB LRU limit. Set
-`options(kartdata.memory_cache_size = 0)` to disable all memory caching,
-or supply another limit in bytes. Objects larger than the limit are
-returned without being retained. Updating or clearing the disk cache
-invalidates its memory entries. Progress is shown by default in
-interactive R sessions. Set `options(kartdata.progress = FALSE)` to
+preserved as read by GDAL. GDAL Integer64 fields are returned as
+character vectors to preserve precision. Layer indexes and loaded
+objects are reused in this R session, with a shared approximate 128 MiB
+LRU limit. Set `options(kartdata.memory_cache_size = 0)` to disable all
+memory caching, or supply another limit in bytes. Objects larger than
+the limit are returned without being retained. Updating or clearing the
+disk cache invalidates its memory entries. Progress is shown by default
+in interactive R sessions. Set `options(kartdata.progress = FALSE)` to
 silence it, or TRUE to enable it in scripts. Downloads and FGDB layer
 discovery show progress indicators; unpacking and GDAL reads show stage
 messages without estimated percentages. Memory cache hits produce no
