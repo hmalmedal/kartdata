@@ -19,6 +19,7 @@ test_that("feeds are matched by metadata ID and format, not incorrect MIME types
   expect_error(download_entry(file_fixture(""), "0000", 25833), "updated")
   expect_error(entries(xml2::read_xml("<html/>")), "not an ATOM")
   expect_error(official_url("https://example.com/a.zip"), "Unexpected")
+  expect_error(official_url("http://nedlasting-geonorge.no/a.zip"), "Unexpected")
 })
 
 test_that("auto chooses FGDB and falls back to GML for availability and drivers", {

@@ -98,7 +98,7 @@ n_areas <- function(series = "N1000", refresh = FALSE,
   })
   lines <- c(paste(names(result), collapse = "\t"), do.call(paste, c(columns, sep = "\t")))
   writeLines(lines, stage, useBytes = TRUE)
-  if (!file.copy(stage, path, overwrite = TRUE)) abort("Cannot save area catalog: ", path)
+  if (!file.rename(stage, path)) abort("Cannot save area catalog: ", path)
   result
 }
 

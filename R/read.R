@@ -6,6 +6,7 @@ source_layers <- function(directory, format) {
     list.files(directory, "[.]gml$", recursive = TRUE, full.names = TRUE, ignore.case = TRUE)
   }
   if (!length(sources)) abort("Incomplete cache: no ", format, " data source found. Use refresh = 'force'.")
+  sources <- normalizePath(sources, winslash = "/", mustWork = TRUE)
   progress_message("Listing layers in ", length(sources), " ", format, " data source(s)...")
   rows <- lapply(sources, function(source) {
     layers <- tryCatch(sf::st_layers(source, do_count = FALSE), error = function(e)
@@ -53,6 +54,7 @@ layer_index <- function(directory, format) {
 #' the selected archive (potentially large for detailed series). Only the
 #' requested layer is loaded as an sf object. Original names, attributes, dates,
 #' identifiers and coordinate reference system are preserved as read by GDAL.
+#' GDAL Integer64 fields are returned as character vectors to preserve precision.
 #' Layer indexes and loaded objects are reused in this R session, with a shared
 #' approximate 128 MiB LRU limit. Set `options(kartdata.memory_cache_size = 0)`
 #' to disable all memory caching, or supply another limit in bytes. Objects
@@ -125,8 +127,13 @@ read_layer <- function(layer, cached, memory_cache) {
   query <- if (!is.na(chosen$filter)) paste0("SELECT * FROM ", sql_identifier(chosen$physical),
                                             " WHERE objtype = ", sql_string(chosen$filter)) else NULL
   progress_message("Reading layer '", layer, "' (", cached$format, ")...")
-  result <- tryCatch(if (is.null(query)) sf::st_read(chosen$source, layer = chosen$physical, quiet = TRUE)
-           else sf::st_read(chosen$source, query = query, quiet = TRUE), error = function(e)
+  # The GDAL stream reader bypasses int64_as_string.
+  result <- tryCatch(if (is.null(query))
+    sf::st_read(chosen$source, layer = chosen$physical, quiet = TRUE,
+                int64_as_string = TRUE, use_stream = FALSE)
+  else
+    sf::st_read(chosen$source, query = query, quiet = TRUE,
+                int64_as_string = TRUE, use_stream = FALSE), error = function(e)
     abort("GDAL could not read layer '", layer, "'. Try refresh = 'force' or format = 'GML'. ", conditionMessage(e)))
   progress_message("Read ", nrow(result), " features from '", layer, "'.")
   result

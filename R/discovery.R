@@ -3,8 +3,8 @@ atom_ns <- c(a = "http://www.w3.org/2005/Atom")
 
 official_url <- function(url) {
   scalar_text(url, "Geonorge URL")
-  url <- sub("^http://nedlasting.geonorge.no/", "https://nedlasting.geonorge.no/", url)
-  if (!grepl("^https://nedlasting[.]geonorge[.]no/", url))
+  url <- sub("^http://", "https://", url)
+  if (!startsWith(url, "https://nedlasting.geonorge.no/"))
     abort("Unexpected Geonorge download host: ", url)
   url
 }

@@ -55,6 +55,32 @@ test_that("area metadata is reused offline, refreshed and cleared by series", {
   expect_false(file.exists(path))
 })
 
+test_that("refresh preserves the catalog for an active reader", {
+  cache <- tempfile("kartdata-area-reader-")
+  on.exit(unlink(cache, recursive = TRUE))
+  formats <- "GML"
+  local_mocked_bindings(feed_xml = function(url) {
+    if (identical(url, service_feed)) service_fixture(formats) else area_fixture()
+  })
+  first <- n_areas(cache_dir = cache)
+  path <- area_catalog_path("N1000", cache)
+  original <- readLines(path)
+  reader <- file(path, "r")
+  formats <- "FGDB"
+  tryCatch({
+    if (.Platform$OS.type == "windows") {
+      expect_error(suppressWarnings(n_areas(refresh = TRUE, cache_dir = cache)), "Cannot save")
+      expect_identical(n_areas(cache_dir = cache), first)
+    } else {
+      expect_true(all(n_areas(refresh = TRUE, cache_dir = cache)$format == "FGDB"))
+    }
+    expect_identical(readLines(reader), original)
+  }, finally = close(reader))
+  refreshed <- n_areas(refresh = TRUE, cache_dir = cache)
+  expect_true(all(refreshed$format == "FGDB"))
+  expect_identical(n_areas(cache_dir = cache), refreshed)
+})
+
 test_that("ambiguous names require codes and never silently choose an area", {
   local_mocked_bindings(n_areas = function(...) data.frame(area = c("03", "0301"), name = c("Oslo", "Oslo")))
   expect_error(resolve_area(selection(1000, "Oslo", 25833, "auto"), "never", tempdir()), "Ambiguous.*03, 0301")

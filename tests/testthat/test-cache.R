@@ -8,7 +8,10 @@ test_that("GML cache reuses offline, updates transactionally and clears selectiv
     discover = function(sel) c(sel[c("series", "area", "epsg")], list(format = "GML", feed = service_feed,
       url = "https://nedlasting.geonorge.no/fixture.zip", updated = version)),
     http_get = function(url, path = NULL) { downloads <<- downloads + 1L; file.copy(archive, path); invisible(NULL) })
-  expect_true("Veglenke" %in% n_layers(cache_dir = cache, format = "GML"))
+  old_wd <- setwd(dirname(cache))
+  on.exit(setwd(old_wd), add = TRUE)
+  expect_true("Veglenke" %in% n_layers(cache_dir = basename(cache), format = "GML"))
+  setwd(old_wd)
   expect_s3_class(n_get("Veglenke", cache_dir = cache, format = "GML"), "sf")
   expect_equal(downloads, 1L)
   n_layers(cache_dir = cache, format = "GML", refresh = "check")
@@ -32,6 +35,21 @@ test_that("GML cache reuses offline, updates transactionally and clears selectiv
   expect_length(n_cache_clear("N1000", cache), 1)
   expect_true(file.exists(unrelated))
   expect_equal(nrow(n_cache_info(cache_dir = cache)), 0)
+})
+
+test_that("physical and filtered reads preserve 64-bit identifiers", {
+  source <- tempfile(fileext = ".geojson")
+  on.exit(unlink(source))
+  writeLines(paste0('{"type":"FeatureCollection","name":"roads","features":[{"type":"Feature",',
+                    '"properties":{"id64":9007199254740993,"objtype":"Veglenke"},',
+                    '"geometry":{"type":"Point","coordinates":[0,0]}}]}'), source)
+  index <- data.frame(layer = c("roads", "Veglenke"), physical = "roads",
+                      source = source, filter = c(NA, "Veglenke"))
+  local_mocked_bindings(cached_layer_index = function(...) index)
+  for (layer in index$layer) {
+    result <- read_layer(layer, list(format = "FGDB"), FALSE)
+    expect_identical(result$id64, "9007199254740993")
+  }
 })
 
 test_that("corrupt downloads never replace good cache; incomplete cache is reported", {
