@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">kartdata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,16 @@
       <small>Source: <a href="https://github.com/hmalmedal/kartdata/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.1" id="kartdata-011">kartdata 0.1.1<a class="anchor" aria-label="anchor" href="#kartdata-011"></a></h2>
+<ul><li>
+<code><a href="../reference/n_layers.html">n_get()</a></code> returnerer GDAL-felt av typen Integer64 som tekst, slik at store identifikatorer beholder alle sifrene. Pakken krever nå <code>sf</code> 1.0-15 eller nyere.</li>
+<li>Lagindeksen kan gjenbrukes etter bytte av arbeidsmappe også når <code>cache_dir</code> opprinnelig ble angitt med relativ sti.</li>
+<li>
+<code><a href="../reference/n_areas.html">n_areas()</a></code> erstatter områdekatalogen atomisk. Hvis utskiftingen mislykkes, kan den forrige katalogen fortsatt leses.</li>
+<li>Klienten kontrollerer Geonorges eksakte vertsnavn også for HTTP-lenker som oppgraderes til HTTPS.</li>
+<li>Nye valgfrie integrasjonstester dekker FGDB og GML for Utsira i N50, N100 og N250.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="kartdata-010">kartdata 0.1.0<a class="anchor" aria-label="anchor" href="#kartdata-010"></a></h2>
 <p>Første offentlige utgivelse av kartdata, en R-klient for Kartverkets topografiske N-serier. Pakken distribuerer ingen kartdata.</p>

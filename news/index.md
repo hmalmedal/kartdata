@@ -1,5 +1,21 @@
 # Changelog
 
+## kartdata 0.1.1
+
+- [`n_get()`](https://hmalmedal.github.io/kartdata/reference/n_layers.md)
+  returnerer GDAL-felt av typen Integer64 som tekst, slik at store
+  identifikatorer beholder alle sifrene. Pakken krever nå `sf` 1.0-15
+  eller nyere.
+- Lagindeksen kan gjenbrukes etter bytte av arbeidsmappe også når
+  `cache_dir` opprinnelig ble angitt med relativ sti.
+- [`n_areas()`](https://hmalmedal.github.io/kartdata/reference/n_areas.md)
+  erstatter områdekatalogen atomisk. Hvis utskiftingen mislykkes, kan
+  den forrige katalogen fortsatt leses.
+- Klienten kontrollerer Geonorges eksakte vertsnavn også for HTTP-lenker
+  som oppgraderes til HTTPS.
+- Nye valgfrie integrasjonstester dekker FGDB og GML for Utsira i N50,
+  N100 og N250.
+
 ## kartdata 0.1.0
 
 Første offentlige utgivelse av kartdata, en R-klient for Kartverkets
