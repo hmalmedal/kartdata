@@ -1,6 +1,6 @@
 # Changelog
 
-## kartdata (development version)
+## kartdata 0.1.2
 
 - Lagindeksen bygges før et nytt arkiv erstatter det gamle. Manglende
   `objtype` i FGDB stopper dermed oppdateringen uten å ødelegge
