@@ -1,3 +1,48 @@
+test_that("an unreadable FGDB schema leaves the previous archive usable offline", {
+  skip_if_not("OpenFileGDB" %in% sf::st_drivers()$name)
+  cache <- tempfile()
+  good <- small_archive("FGDB")
+  bad <- small_archive("FGDB", with_objtype = FALSE)
+  on.exit(unlink(c(cache, good, bad), recursive = TRUE))
+  archive <- good
+  mock_discovery()
+  local_mocked_bindings(http_get = function(url, path) file.copy(archive, path))
+  first <- n_get("Veglenke", cache_dir = cache)
+  archive <- bad
+  expect_error(suppressWarnings(n_layers(cache_dir = cache, refresh = "force")),
+               "Cannot discover FGDB|missing objtype")
+  local_mocked_bindings(http_get = function(...) stop("offline"))
+  expect_identical(n_get("Veglenke", cache_dir = cache, memory_cache = FALSE), first)
+})
+
+test_that("auto remembers format switches even when the selected archive is cached", {
+  skip_if_not("OpenFileGDB" %in% sf::st_drivers()$name)
+  cache <- tempfile()
+  fgdb <- small_archive("FGDB")
+  gml <- small_archive()
+  on.exit(unlink(c(cache, fgdb, gml), recursive = TRUE))
+  available <- "FGDB"
+  local_mocked_bindings(
+    feed_xml = function(url) if (url == service_feed) service_fixture(available) else file_fixture(),
+    http_get = function(url, path) file.copy(if (available == "FGDB") fgdb else gml, path))
+  layers <- function(...) n_layers(cache_dir = cache, ...)
+  first <- layers()
+  expect_true("Bane" %in% first)
+  available <- "GML"
+  second <- layers(refresh = "check")
+  expect_false("Bane" %in% second)
+  n_cache_clear(cache_dir = cache, memory_only = TRUE)
+  expect_identical(layers(format = "FGDB"), first)
+  expect_identical(layers(), second)
+  local_mocked_bindings(http_get = function(...) stop("unexpected download"))
+  available <- "FGDB"
+  expect_identical(layers(refresh = "check"), first)
+  expect_identical(layers(), first)
+  available <- "GML"
+  expect_identical(layers(refresh = "check"), second)
+  expect_identical(layers(), second)
+})
+
 test_that("GML cache reuses offline, updates transactionally and clears selectively", {
   archive <- small_archive()
   cache <- tempfile("kartdata-cache-")

@@ -155,8 +155,12 @@ ned for å vise listen. Områdeoppdagelse ble prøvd mot alle sju aktive serier
 3. oktober 2026: N50–N250 hadde 373 områdekoder, N500–N2000 hadde 16,
 og N5000 hadde bare landsdekkende filer. Tilgjengeligheten kan endres.
 Cacheoppdatering bygges i egen midlertidig mappe. ZIP-medlemsstier valideres
-før utpakking, størrelser kontrolleres og GDAL må kunne liste lag før mappen
-erstatter gammel cache. En låsemappe hindrer samtidige skrivere til samme
+før utpakking, størrelser kontrolleres og lagindeksen bygges før mappen
+erstatter gammel cache. For FGDB må dermed spørringen etter `objtype` lykkes
+for hvert fysisk lag. Indeksen gjenbrukes med oppdaterte filstier.
+Filen `prefer-gml` i GML-mappen markerer at siste automatiske oppslag valgte
+GML. Et automatisk oppslag som velger FGDB igjen, fjerner markøren.
+En låsemappe hindrer samtidige skrivere til samme
 oppføring. Vanlig avbrudd rydder opp; etter prosesskrasj kan låsen måtte fjernes
 manuelt etter at brukeren har sjekket at ingen nedlasting kjører. Samtidig
 lesing/tømming mellom prosesser er ikke støttet.
@@ -187,9 +191,12 @@ Bygg nettstedet lokalt med `pkgdown::build_site()`. Resultatet ligger i `_site`;
 [Pkgdowns artikkelbygging](https://pkgdown.r-lib.org/reference/build_articles.html)
 publiserer vignettene som veiledninger. Menyen styres i `_pkgdown.yml`.
 
-Vignettene har `eval = FALSE` som standard, slik at bygging verken henter
+De tre pakkevignettene har `eval = FALSE` som standard, slik at bygging verken henter
 Geonorge-data, endrer brukerens cache eller utfører eksemplene på tømming.
-Nye eksempler som skal evalueres må være selvstendige og uten nettverk.
+Nye eksempler i pakkevignettene som skal evalueres må være selvstendige og uten nettverk.
+Nettstedsartikkelen `vignettes/articles/koroplet.Rmd` kjøres ved bygging med
+pkgdown og kan hente metadata og kartdata for Troms fra Geonorge hvis de
+mangler i cachen. Den er utelatt fra kildepakken via `.Rbuildignore`.
 Korte introduksjoner kan gjentas i README, men lengre forklaringer skal ha én
 hovedplassering i riktig vignett. Oppdater tekniske begrunnelser her når
 implementasjonen endres.

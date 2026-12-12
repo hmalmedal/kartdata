@@ -20,7 +20,7 @@ mock_discovery <- function(updated = "2026-09-26T23:52:40") {
     readable_formats = function() c("FGDB", "GML"), .package = "kartdata", .env = parent.frame())
 }
 
-small_archive <- function(format = "GML") {
+small_archive <- function(format = "GML", with_objtype = TRUE) {
   work <- tempfile("kartdata-fixture-")
   dir.create(work)
   if (format == "FGDB") {
@@ -35,6 +35,7 @@ small_archive <- function(format = "GML") {
   data <- sf::st_sf(objtype = c("Veglenke", "Bane"), kommunenummer = c("0301", "0301"),
                     geometry = sf::st_sfc(sf::st_linestring(matrix(c(0, 0, 1, 1), 2, byrow = TRUE)),
                                           sf::st_linestring(matrix(c(2, 2, 3, 3), 2, byrow = TRUE)), crs = 25833))
+  if (!with_objtype) data$objtype <- NULL
   sf::st_write(data, dsn, layer = layer, driver = driver, quiet = TRUE)
   archive <- tempfile(fileext = ".zip")
   # zip is already a dependency of testthat; keep it optional for fixtures.

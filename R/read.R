@@ -75,7 +75,9 @@ layer_index <- function(directory, format) {
 #' @param epsg EPSG code of the published file, default 25833. This selects a
 #'   download; it does not reproject data.
 #' @param format `"auto"` prefers FGDB when available and locally readable,
-#'   otherwise GML. Can also be `"FGDB"` or `"GML"`. FGDB object types are
+#'   otherwise GML. With `refresh = "never"`, reuse the last automatic
+#'   selection if cached and readable. Explicit `"FGDB"` or `"GML"` requests
+#'   leave that choice unchanged. FGDB object types are
 #'   exposed as logical layers using GDAL SQL on the original `objtype` field;
 #'   original physical layer names are also available.
 #' @param refresh `"never"` reuses cache without network access (default),

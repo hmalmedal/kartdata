@@ -38,7 +38,9 @@ table; \code{refresh = "check"} or \code{"force"} also updates that table.}
 download; it does not reproject data.}
 
 \item{format}{\code{"auto"} prefers FGDB when available and locally readable,
-otherwise GML. Can also be \code{"FGDB"} or \code{"GML"}. FGDB object types are
+otherwise GML. With \code{refresh = "never"}, reuse the last automatic
+selection if cached and readable. Explicit \code{"FGDB"} or \code{"GML"} requests
+leave that choice unchanged. FGDB object types are
 exposed as logical layers using GDAL SQL on the original \code{objtype} field;
 original physical layer names are also available.}
 

@@ -1,3 +1,10 @@
+# kartdata (development version)
+
+- Lagindeksen bygges før et nytt arkiv erstatter det gamle. Manglende
+  `objtype` i FGDB stopper dermed oppdateringen uten å ødelegge tidligere data.
+- `format = "auto"` husker siste automatiske formatvalg ved gjenbruk av cache.
+- Serie- og EPSG-koder er uavhengige av `options(scipen)`.
+
 # kartdata 0.1.1
 
 - `n_get()` returnerer GDAL-felt av typen Integer64 som tekst, slik at store

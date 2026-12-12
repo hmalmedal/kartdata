@@ -36,6 +36,8 @@ gjenbruker cache; bruk `refresh = "check"` for å se etter oppdaterte data.
 
 - [Kom i gang](https://hmalmedal.github.io/kartdata/articles/kartdata.html):
   velge serie, område, koordinatsystem og lag.
+- [Koroplet – fra prosenttabell til kommunekart](https://hmalmedal.github.io/kartdata/articles/koroplet.html)
+  viser hvordan du kobler SSB-tall til kommunegrenser og tegner et kart over Troms.
 - [Cache, oppdatering og ytelse](https://hmalmedal.github.io/kartdata/articles/cache.html):
   bruk uten nett, minnecache, framdrift og feilsøking.
 - [Forstå kartdataene](https://hmalmedal.github.io/kartdata/articles/data-og-formater.html):

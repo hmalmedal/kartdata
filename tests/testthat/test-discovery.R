@@ -1,3 +1,13 @@
+test_that("scientific notation does not affect series, EPSG or cache keys", {
+  old <- options(scipen = -9)
+  on.exit(options(old))
+  mock_discovery()
+  expect_identical(series_name(1000), "N1000")
+  expect_identical(series_name("N1000"), "N1000")
+  expect_identical(cache_key(discover(selection(1000, 0, 25833, "auto"))),
+                   "N1000_0000_25833_FGDB")
+})
+
 test_that("series and selectors are validated before any network call", {
   expect_identical(series_name(1000), "N1000")
   expect_identical(series_name("n50"), "N50")

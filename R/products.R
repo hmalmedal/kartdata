@@ -6,7 +6,7 @@
 #' n_products()
 n_products <- function() {
   data.frame(
-    series = paste0("N", c(50, 100, 250, 500, 1000, 2000, 5000)),
+    series = c("N50", "N100", "N250", "N500", "N1000", "N2000", "N5000"),
     scale = c(50000, 100000, 250000, 500000, 1000000, 2000000, 5000000),
     metadata_id = c(
       "ea192681-d039-42ec-b1bc-f3ce04c189ac",
@@ -29,7 +29,7 @@ scalar_text <- function(x, name) {
 }
 
 series_name <- function(series) {
-  if (is.numeric(series) && length(series) == 1L) series <- as.character(series)
+  if (is.numeric(series) && length(series) == 1L) series <- format(series, scientific = FALSE)
   series <- toupper(scalar_text(series, "series"))
   if (!startsWith(series, "N")) series <- paste0("N", series)
   if (!series %in% n_products()$series)
@@ -41,7 +41,8 @@ selection <- function(series, area, epsg, format) {
   series <- series_name(series)
   area <- area_input(area)
   if (!is.numeric(epsg) || length(epsg) != 1L || is.na(epsg) ||
-      !is.finite(epsg) || epsg < 1 || epsg != floor(epsg)) abort("epsg must be a positive integer.")
+      !is.finite(epsg) || epsg < 1 || epsg > .Machine$integer.max ||
+      epsg != floor(epsg)) abort("epsg must be a positive integer.")
   format <- match.arg(format, c("auto", "FGDB", "GML"))
-  list(series = series, area = area, epsg = epsg, format = format)
+  list(series = series, area = area, epsg = as.integer(epsg), format = format)
 }

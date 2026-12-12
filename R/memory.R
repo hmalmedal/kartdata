@@ -74,8 +74,10 @@ memory_fetch <- function(cached, kind, name, compute, enabled = TRUE) {
 }
 
 cached_layer_index <- function(cached, enabled = TRUE) {
-  memory_fetch(cached, "index", "", function()
-    layer_index(file.path(cached$path, "files"), cached$format), enabled)
+  memory_fetch(cached, "index", "", function() {
+    if (!is.null(cached$index)) return(cached$index)
+    layer_index(file.path(cached$path, "files"), cached$format)
+  }, enabled)
 }
 
 memory_info <- function(path) {

@@ -56,6 +56,18 @@ unpack_archive <- function(archive, directory) {
   data.frame(name = files$Name, size = sizes)
 }
 
+# Keep the automatic choice with the GML cache so clearing it resets the
+# preference. Explicit format requests must not change the automatic choice.
+remember_format <- function(sel, root, format) {
+  if (sel$format != "auto") return(invisible(NULL))
+  marker <- file.path(root, cache_key(sel, "GML"), "prefer-gml")
+  if (format == "GML") {
+    if (!file.exists(marker) && !file.create(marker)) abort("Cannot save format preference: ", marker)
+  } else if (file.exists(marker) && unlink(marker) != 0L) {
+    abort("Cannot reset format preference: ", marker)
+  }
+}
+
 ensure_cache <- function(sel, refresh, cache_dir) {
   sel$area <- resolve_area(sel, refresh, cache_dir)
   root <- cache_root(cache_dir)
@@ -64,7 +76,8 @@ ensure_cache <- function(sel, refresh, cache_dir) {
   candidates <- file.path(root, vapply(formats, function(f) cache_key(sel, f), character(1)))
   existing <- candidates[dir.exists(candidates)]
   if (length(existing) && refresh == "never") {
-    path <- existing[1]
+    preferred <- file.exists(file.path(existing, "prefer-gml"))
+    path <- if (any(preferred)) existing[which(preferred)[1]] else existing[1]
     if (!cache_valid(path)) abort("Corrupt or incomplete cache at ", path, ". Use refresh = 'force'.")
     meta <- read_manifest(path)
     return(list(path = path, format = meta$format))
@@ -73,8 +86,10 @@ ensure_cache <- function(sel, refresh, cache_dir) {
   target <- file.path(root, cache_key(remote))
   if (refresh == "check" && dir.exists(target) && cache_valid(target)) {
     meta <- read_manifest(target)
-    if (identical(meta$url, remote$url) && identical(meta$updated, remote$updated))
+    if (identical(meta$url, remote$url) && identical(meta$updated, remote$updated)) {
+      remember_format(sel, root, remote$format)
       return(list(path = target, format = remote$format))
+    }
   }
   dir.create(root, recursive = TRUE, showWarnings = FALSE)
   lock <- paste0(target, ".lock")
@@ -88,7 +103,13 @@ ensure_cache <- function(sel, refresh, cache_dir) {
   progress_message("Downloading ", remote$series, " (", remote$format, ", area ", remote$area, ") from Geonorge...")
   http_get(remote$url, path = archive)
   inventory <- unpack_archive(archive, file.path(stage, "files"))
-  source_layers(file.path(stage, "files"), remote$format)
+  # Validate object types before replacing a working archive. Reuse the
+  # resulting index after publication, with paths relative to the new root.
+  index <- layer_index(file.path(stage, "files"), remote$format)
+  relative <- substring(index$source, nchar(normalizePath(stage, winslash = "/")) + 2L)
+  if (remote$format == "GML" &&
+      (sel$format == "auto" || file.exists(file.path(target, "prefer-gml"))) &&
+      !file.create(file.path(stage, "prefer-gml"))) abort("Cannot stage format preference.")
   progress_message("Calculating archive checksum and saving cache...")
   meta <- c(remote, list(downloaded = format(Sys.time(), tz = "UTC", usetz = TRUE),
                          bytes = as.character(file.info(archive)$size),
@@ -106,7 +127,9 @@ ensure_cache <- function(sel, refresh, cache_dir) {
   memory_forget(target)
   if (had_old) unlink(backup, recursive = TRUE)
   progress_message("Download cache ready for ", remote$series, ".")
-  list(path = target, format = remote$format)
+  remember_format(sel, root, remote$format)
+  index$source <- file.path(normalizePath(target, winslash = "/"), relative)
+  list(path = target, format = remote$format, index = index)
 }
 
 cache_paths <- function(cache_dir, series = NULL) {
