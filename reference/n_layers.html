@@ -64,7 +64,7 @@ Memory cache hits produce no read or layer discovery messages."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>List or read topographic layers</h1>
-      <small class="dont-index">Source: <a href="https://github.com/hmalmedal/kartdata/blob/v0.1.1/R/read.R" class="external-link"><code>R/read.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/hmalmedal/kartdata/blob/master/R/read.R" class="external-link"><code>R/read.R</code></a></small>
       <div class="d-none name"><code>n_layers.Rd</code></div>
     </div>
 
@@ -132,7 +132,9 @@ download; it does not reproject data.</p></dd>
 
 <dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
 <dd><p><code>"auto"</code> prefers FGDB when available and locally readable,
-otherwise GML. Can also be <code>"FGDB"</code> or <code>"GML"</code>. FGDB object types are
+otherwise GML. With <code>refresh = "never"</code>, reuse the last automatic
+selection if cached and readable. Explicit <code>"FGDB"</code> or <code>"GML"</code> requests
+leave that choice unchanged. FGDB object types are
 exposed as logical layers using GDAL SQL on the original <code>objtype</code> field;
 original physical layer names are also available.</p></dd>
 

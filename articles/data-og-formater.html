@@ -61,7 +61,7 @@
       <h1>Forstå kartdataene</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/hmalmedal/kartdata/blob/v0.1.1/vignettes/data-og-formater.Rmd" class="external-link"><code>vignettes/data-og-formater.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/hmalmedal/kartdata/blob/master/vignettes/data-og-formater.Rmd" class="external-link"><code>vignettes/data-og-formater.Rmd</code></a></small>
       <div class="d-none name"><code>data-og-formater.Rmd</code></div>
     </div>
 
@@ -73,8 +73,9 @@ selv for å hente data; første bruk kan kreve nettverk og nedlasting.</p>
 <h2 id="format-og-lag">Format og lag<a class="anchor" aria-label="anchor" href="#format-og-lag"></a>
 </h2>
 <p><code>format = "auto"</code> foretrekker FGDB hvis både Geonorge og
-lokal GDAL støtter det, ellers GML. Du kan velge
-<code>format = "GML"</code> eksplisitt.</p>
+lokal GDAL støtter det, ellers GML. Ved gjenbruk av cache huskes siste
+automatiske formatvalg. Du kan velge <code>format = "GML"</code>
+eksplisitt.</p>
 <p>I FGDB ligger objekttyper som Veglenke og Bane i felles temalag.
 Klienten lar deg velge en objekttype uten at du trenger å kjenne
 strukturen i temalaget. <code><a href="../reference/n_layers.html">n_layers()</a></code> viser både disse navnene
@@ -84,8 +85,9 @@ objekttype. Attributtnavn og datatyper kan derfor variere mellom
 formatene. Hvis et fremtidig FGDB-skjema ikke har <code>objtype</code>,
 velg GML eksplisitt.</p>
 <p>Ingen automatisk sletting av <code>gml_id</code>, datovask,
-nullutfylling eller ASCII-translitterering utføres. Originale verdier og
-GDALs datatyper beholdes.</p>
+nullutfylling eller ASCII-translitterering utføres. GDAL-felt av typen
+<code>Integer64</code> leses som tekst for å bevare alle sifrene i store
+identifikatorer.</p>
 </div>
 <div class="section level2">
 <h2 id="datavask-i-egne-analyser">Datavask i egne analyser<a class="anchor" aria-label="anchor" href="#datavask-i-egne-analyser"></a>

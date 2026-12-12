@@ -6,7 +6,8 @@ for å hente data; første bruk kan kreve nettverk og nedlasting.
 ## Format og lag
 
 `format = "auto"` foretrekker FGDB hvis både Geonorge og lokal GDAL
-støtter det, ellers GML. Du kan velge `format = "GML"` eksplisitt.
+støtter det, ellers GML. Ved gjenbruk av cache huskes siste automatiske
+formatvalg. Du kan velge `format = "GML"` eksplisitt.
 
 I FGDB ligger objekttyper som Veglenke og Bane i felles temalag.
 Klienten lar deg velge en objekttype uten at du trenger å kjenne
@@ -19,8 +20,8 @@ derfor variere mellom formatene. Hvis et fremtidig FGDB-skjema ikke har
 `objtype`, velg GML eksplisitt.
 
 Ingen automatisk sletting av `gml_id`, datovask, nullutfylling eller
-ASCII-translitterering utføres. Originale verdier og GDALs datatyper
-beholdes.
+ASCII-translitterering utføres. GDAL-felt av typen `Integer64` leses som
+tekst for å bevare alle sifrene i store identifikatorer.
 
 ## Datavask i egne analyser
 

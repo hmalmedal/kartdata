@@ -78,9 +78,17 @@ Standard `refresh = "never"` gjenbruker cache uten nettverk. Manglende
 cache lastes ned. `"check"` sammenligner filens URL og ATOM-verdien
 `updated`; enhver endring utløser ny nedlasting. Dette er et
 versjonssignal fra Geonorge, ikke en garanti for at data aldri endres
-under samme tidsstempel. Bruk `"force"` ved behov. Feil under en
-oppdatering gir en feilmelding og lar gammel cache ligge. Bruk deretter
-`refresh = "never"` for å arbeide videre med den.
+under samme tidsstempel. Bruk `"force"` ved behov. Hvis nedlasting,
+utpakking eller bygging av lagindeksen feiler, beholdes det gamle
+arkivet. Bruk `refresh = "never"` for å lese det igjen. Et enkeltlag kan
+fortsatt gi lesefeil etter at arkivet er godkjent.
+
+Med `format = "auto"` husker pakken formatet fra siste vellykkede
+automatiske oppslag for serien, området og EPSG-koden. Hvis oppslaget
+bytter fra FGDB til GML, brukes GML også uten nett så lenge filen finnes
+og kan leses lokalt. Eksplisitte formatvalg endrer ikke dette. Bruk
+`refresh = "check"` med `format = "auto"` for å undersøke om FGDB er
+tilgjengelig igjen.
 
 Integritetskontroll ved gjenbruk sjekker filenes tilstedeværelse og
 størrelse. `verify = TRUE` kontrollerer også originalarkivets MD5 mot

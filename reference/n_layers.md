@@ -65,9 +65,11 @@ n_get(
 - format:
 
   `"auto"` prefers FGDB when available and locally readable, otherwise
-  GML. Can also be `"FGDB"` or `"GML"`. FGDB object types are exposed as
-  logical layers using GDAL SQL on the original `objtype` field;
-  original physical layer names are also available.
+  GML. With `refresh = "never"`, reuse the last automatic selection if
+  cached and readable. Explicit `"FGDB"` or `"GML"` requests leave that
+  choice unchanged. FGDB object types are exposed as logical layers
+  using GDAL SQL on the original `objtype` field; original physical
+  layer names are also available.
 
 - refresh:
 
